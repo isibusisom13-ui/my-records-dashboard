@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b64">
+<title>My Records</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#172b43;
+}
+header{
+  background:#173b64;
+  color:white;
+  text-align:center;
+  padding:20px 15px;
+}
+header h1{margin:10px 0}
+header p{margin:6px 0}
+#homePhoto{
+  width:100%;
+  max-height:240px;
+  object-fit:cover;
+  border-radius:14px;
+}
+main{
+  max-width:850px;
+  margin:auto;
+  padding:14px;
+}
+.card{
+  background:white;
+  border-radius:15px;
+  padding:16px;
+  margin-bottom:15px;
+  box-shadow:0 2px 8px #00000012;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.stat{
+  text-align:center;
+  border-radius:12px;
+  padding:12px 4px;
+  font-size:13px;
+}
+.stat strong{
+  display:block;
+  font-size:30px;
+}
+.valid{background:#dcfce7;color:#166534}
+.soon{background:#fef3c7;color:#92400e}
+.expired{background:#fee2e2;color:#b91c1c}
+.permanent{background:#dbeafe;color:#1e40af}
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 15px;
+  background:#173b64;
+  color:white;
+  font-size:15px;
+  cursor:pointer;
+}
+.secondary{
+  background:#e2e8f0;
+  color:#173b64;
+}
+.danger{
+  background:#fee2e2;
+  color:#b91c1c;
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+h2{font-size:21px;margin:8px 0 15px}
+h3{margin:5px 0}
+.person{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.avatar{
+  width:65px;
+  height:65px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#dbeafe;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+}
+.doc{
+  border-top:1px solid #e2e8f0;
+  padding:14px 0;
+}
+.badge{
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 10px;
+  font-size:13px;
+  font-weight:bold;
+  margin:5px 0;
+}
+input,select{
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font-size:16px;
+  margin:5px 0 12px;
+  background:white;
+  color:#172b43;
+}
+label{font-weight:bold;font-size:14px}
+small{color:#64748b}
+[hidden]{display:none!important}
+footer{
+  text-align:center;
+  padding:15px;
+  color:#64748b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img id="homePhoto" hidden alt="Home photo">
+  <h1>📁 My Records</h1>
+  <p>Family Expiry Dashboard</p>
+  <p id="today"></p>
+</header>
+
+<main>
+
+<div class="card">
+  <div class="stats">
+    <div class="stat valid">
+      <strong id="validCount">0</strong>Valid
+    </div>
+    <div class="stat soon">
+      <strong id="soonCount">0</strong>Expiring Soon
+    </div>
+    <div class="stat expired">
+      <strong id="expiredCount">0</strong>Expired
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="actions">
+    <button onclick="openMember()">+ Family Member</button>
+    <button onclick="openDocument()">+ Document</button>
+    <button class="secondary" onclick="changeHomePhoto()">
+      📷 Home Photo
+    </button>
+  </div>
+  <input type="file" id="homeInput" accept="image/*" hidden>
+</div>
+
+<div class="card">
+  <h2>⚠️ Expiry Alerts</h2>
+  <div id="alerts"></div>
+</div>
+
+<h2>👨‍👩‍👧‍👦 Family Members</h2>
+<div id="familyList"></div>
+
+<section class="card" id="memberForm" hidden>
+  <h2 id="memberTitle">Add Family Member</h2>
+
+  <label>Full Name</label>
+  <input id="memberName" placeholder="Enter full name">
+
+  <label>Relationship</label>
+  <input id="relationship" placeholder="Example: Daughter">
+
+  <label>Profile Photo</label>
+  <input type="file" id="memberPhoto" accept="image/*">
+
+  <div class="actions">
+    <button onclick="saveMember()">Save Member</button>
+    <button class="secondary" onclick="closeForms()">Cancel</button>
+  </div>
+</section>
+
+<section class="card" id="documentForm" hidden>
+  <h2 id="documentTitle">Add Document</h2>
+
+  <label>Family Member</label>
+  <select id="documentMember"></select>
+
+  <label>Document Type</label>
+  <select id="documentType">
+    <option>Identity Card</option>
+    <option>Passport</option>
+    <option>Driver's Licence</option>
+    <option>Professional Driving Permit (PDP)</option>
+    <option>Criminal Clearance</option>
+    <option>Birth Certificate</option>
+    <option>Marriage Certificate</option>
+    <option>Work Permit</option>
+    <option>Visa</option>
+    <option>Academic Certificate</option>
+    <option>Medical Document</option>
+    <option>Proof of Address</option>
+    <option>Other</option>
+  </select>
+
+  <label>Document Number or Reference</label>
+  <input id="documentNumber" placeholder="Optional">
+
+  <label>Country</label>
+  <input id="country" placeholder="Example: South Africa">
+
+  <label>Issue Date</label>
+  <input type="date" id="issueDate">
+
+  <label>Expiry Date</label>
+  <input type="date" id="expiryDate">
+
+  <label>
+    <input type="checkbox" id="noExpiry" style="width:auto">
+    No Expiry Date
+  </label>
+
+  <label>Document Photo</label>
+  <input type="file" id="documentPhoto" accept="image/*">
+
+  <div id="photoRemove" hidden>
+    <label>
+      <input type="checkbox" id="removePhoto" style="width:auto">
+      Remove existing photo
+    </label>
+  </div>
+
+  <div class="actions">
+    <button onclick="saveDocument()">Save Document</button>
+    <button class="secondary" onclick="closeForms()">Cancel</button>
+  </div>
+</section>
+
+<div class="card">
+  <h2>💾 Backup and Restore</h2>
+  <p>Keep a backup of your family records.</p>
+  <div class="actions">
+    <button onclick="backup()">Download Backup</button>
+    <button class="secondary" onclick="restoreBackup()">
+      Restore Backup
+    </button>
+  </div>
+  <input type="file" id="restoreInput"
+    accept=".json,application/json" hidden>
+</div>
+
+</main>
+
+<footer>My Records • Family Dashboard</footer>
+
+<script>
+const KEY="myRecordsFamilyDashboardV1";
+const el=id=>document.getElementById(id);
+
+let data={
+  members:[],
+  documents:[],
+  homePhoto:""
+};
+
+let editingMember=null;
+let editingDocument=null;
+
+try{
+  const saved=localStorage.getItem(KEY);
+  if(saved) data=JSON.parse(saved);
+}catch(e){
+  alert("Could not load saved records.");
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(data));
+    return true;
+  }catch(e){
+    alert("Phone storage is full or unavailable. Changes were not saved.");
+    return false;
+  }
+}
+
+function uid(){
+  return Date.now().toString(36)+
+    Math.random().toString(36).slice(2);
+}
+
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function todayNumber(){
+  const d=new Date();
+  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+}
+
+function status(doc){
+  if(!doc.expiry){
+    return {type:"permanent",label:"No expiry",days:null};
+  }
+  const p=doc.expiry.split("-").map(Number);
+  const date=Date.UTC(p[0],p[1]-1,p[2]);
+  const days=Math.round((date-todayNumber())/86400000);
+
+  if(days<0)return {type:"expired",label:"Expired",days};
+  if(days<=30)return {type:"soon",label:"Expiring soon",days};
+  return {type:"valid",label:"Valid",days};
+}
+
+function dateText(value){
+  if(!value)return "Not entered";
+  const p=value.split("-");
+  return p[2]+"/"+p[1]+"/"+p[0];
+}
+
+function remaining(s){
+  if(s.days===null)return "No expiry date";
+  if(s.days<0)return Math.abs(s.days)+" days overdue";
+  if(s.days===0)return "Expires today";
+  return s.days+" days remaining";
+}
+
+function closeForms(){
+  el("memberForm").hidden=true;
+  el("documentForm").hidden=true;
+}
+
+async function photo(file){
+  if(!file)return "";
+
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+
+    reader.onload=()=>{
+      const img=new Image();
+
+      img.onload=()=>{
+        const scale=Math.min(1,800/Math.max(img.width,img.height));
+        const canvas=document.createElement("canvas");
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+
+        canvas.getContext("2d").drawImage(
+          img,0,0,canvas.width,canvas.height
+        );
+
+        resolve(canvas.toDataURL("image/jpeg",0.75));
+      };
+
+      img.onerror=reject;
+      img.src=reader.result;
+    };
+
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function changeHomePhoto(){
+  el("homeInput").click();
+}
+
+el("homeInput").onchange=async function(){
+  if(!this.files[0])return;
+  try{
+    const old=data.homePhoto;
+    data.homePhoto=await photo(this.files[0]);
+    if(!save())data.homePhoto=old;
+    render();
+  }catch(e){
+    alert("Could not read photo.");
+  }
+  this.value="";
+};
+
+function openMember(id=null){
+  closeForms();
+  editingMember=id;
+
+  const m=data.members.find(x=>x.id===id);
+
+  el("memberTitle").textContent=m?"Edit Family Member":"Add Family Member";
+  el("memberName").value=m?m.name:"";
+  el("relationship").value=m?m.relationship:"";
+  el("memberPhoto").value="";
+
+  el("memberForm").hidden=false;
+  el("memberForm").scrollIntoView({behavior:"smooth"});
+}
+
+async function saveMember(){
+  const name=el("memberName").value.trim();
+  if(!name){alert("Please enter a name.");return;}
+
+  const old=JSON.stringify(data);
+  const existing=data.members.find(x=>x.id===editingMember);
+
+  let image=existing?existing.photo:"";
+
+  try{
+    if(el("memberPhoto").files[0]){
+      image=await photo(el("memberPhoto").files[0]);
+    }
+  }catch(e){alert("Could not read photo.");return;}
+
+  const member={
+    id:existing?existing.id:uid(),
+    name,
+    relationship:el("relationship").value.trim(),
+    photo:image
+  };
+
+  if(existing)Object.assign(existing,member);
+  else data.members.push(member);
+
+  if(!save()){data=JSON.parse(old);return;}
+
+  closeForms();
+  render();
+}
+
+function deleteMember(id){
+  const m=data.members.find(x=>x.id===id);
+  if(!m)return;
+
+  if(!confirm("Delete "+m.name+" and ALL their documents?"))return;
+
+  const old=JSON.stringify(data);
+  data.members=data.members.filter(x=>x.id!==id);
+  data.documents=data.documents.filter(x=>x.member!==id);
+
+  if(!save())data=JSON.parse(old);
+  closeForms();
+  render();
+}
+
+function openDocument(id=null,memberId=null){
+  if(!data.members.length){
+    alert("Add a family member first.");
+    return;
+  }
+
+  closeForms();
+  editingDocument=id;
+
+  const d=data.documents.find(x=>x.id===id);
+
+  el("documentTitle").textContent=d?"Edit Document":"Add Document";
+
+  el("documentMember").innerHTML=data.members.map(m=>
+    '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'
+  ).join("");
+
+  el("documentMember").value=d?d.member:
+    (memberId||data.members[0].id);
+
+  el("documentType").value=d?d.type:"Identity Card";
+  el("documentNumber").value=d?d.number:"";
+  el("country").value=d?d.country:"";
+  el("issueDate").value=d?d.issue:"";
+  el("expiryDate").value=d?d.expiry:"";
+  el("noExpiry").checked=d?!d.expiry:false;
+  el("documentPhoto").value="";
+  el("removePhoto").checked=false;
+  el("photoRemove").hidden=!(d&&d.photo);
+
+  el("expiryDate").disabled=el("noExpiry").checked;
+  el("documentForm").hidden=false;
+  el("documentForm").scrollIntoView({behavior:"smooth"});
+}
+
+el("noExpiry").onchange=function(){
+  el("expiryDate").disabled=this.checked;
+};
+
+async function saveDocument(){
+  const noExpiry=el("noExpiry").checked;
+  const expiry=el("expiryDate").value;
+
+  if(!noExpiry&&!expiry){
+    alert("Enter an expiry date or select No Expiry Date.");
+    return;
+  }
+
+  const old=JSON.stringify(data);
+  const existing=data.documents.find(x=>x.id===editingDocument);
+  let image=existing?existing.photo:"";
+
+  if(el("removePhoto").checked)image="";
+
+  try{
+    if(el("documentPhoto").files[0]){
+      image=await photo(el("documentPhoto").files[0]);
+    }
+  }catch(e){alert("Could not read photo.");return;}
+
+  const doc={
+    id:existing?existing.id:uid(),
+    member:el("documentMember").value,
+    type:el("documentType").value,
+    number:el("documentNumber").value.trim(),
+    country:el("country").value.trim(),
+    issue:el("issueDate").value,
+    expiry:noExpiry?"":expiry,
+    photo:image
+  };
+
+  if(existing)Object.assign(existing,doc);
+  else data.documents.push(doc);
+
+  if(!save()){data=JSON.parse(old);return;}
+
+  closeForms();
+  render();
+}
+
+function deleteDocument(id){
+  if(!confirm("Delete this document?"))return;
+
+  const old=JSON.stringify(data);
+  data.documents=data.documents.filter(x=>x.id!==id);
+
+  if(!save())data=JSON.parse(old);
+  closeForms();
+  render();
+}
+
+function render(){
+  el("today").textContent=new Date().toLocaleDateString(
+    "en-GB",{day:"numeric",month:"long",year:"numeric"}
+  );
+
+  el("homePhoto").hidden=!data.homePhoto;
+  if(data.homePhoto)el("homePhoto").src=data.homePhoto;
+
+  const counts={valid:0,soon:0,expired:0};
+  let alerts=[];
+
+  data.documents.forEach(d=>{
+    const s=status(d);
+    if(s.type==="permanent")counts.valid++;
+    else counts[s.type]++;
+
+    if(s.type==="soon"||s.type==="expired"){
+      const m=data.members.find(x=>x.id===d.member);
+      alerts.push({d,s,name:m?m.name:"Unknown"});
+    }
+  });
+
+  el("validCount").textContent=counts.valid;
+  el("soonCount").textContent=counts.soon;
+  el("expiredCount").textContent=counts.expired;
+
+  alerts.sort((a,b)=>a.s.days-b.s.days);
+
+  el("alerts").innerHTML=alerts.length?alerts.map(a=>
+    '<div class="doc"><b>'+esc(a.d.type)+'</b><br>'+
+    esc(a.name)+'<br>'+
+    '<span class="badge '+a.s.type+'">'+a.s.label+'</span><br>'+
+    '<small>'+remaining(a.s)+'</small></div>'
+  ).join(""):"<p>No upcoming or expired documents.</p>";
+
+  el("familyList").innerHTML=data.members.length?
+    data.members.map(m=>{
+      const docs=data.documents.filter(d=>d.member===m.id);
+
+      const avatar=m.photo?
+        '<img class="avatar" src="'+esc(m.photo)+'" alt="Profile">':
+        '<div class="avatar">👤</div>';
+
+      return '<div class="card">'+
+        '<div class="person">'+avatar+
+        '<div><h3>'+esc(m.name)+'</h3>'+
+        '<small>'+esc(m.relationship)+' · '+docs.length+
+        ' documents</small></div></div>'+
+        '<div class="actions">'+
+        '<button class="secondary" onclick="openMember(\''+m.id+'\')">Edit</button>'+
+        '<button class="danger" onclick="deleteMember(\''+m.id+'\')">Delete</button>'+
+        '<button onclick="openDocument(null,\''+m.id+'\')">+ Document</button>'+
+        '</div>'+
+        docs.map(d=>{
+          const s=status(d);
+          return '<div class="doc"><h3>'+esc(d.type)+'</h3>'+
+            '<span class="badge '+s.type+'">'+s.label+'</span><br>'+
+            '<small>Expiry: '+(d.expiry?dateText(d.expiry):"No expiry")+
+            '<br>'+remaining(s)+'</small>'+
+            (d.number?'<p>Number: '+esc(d.number)+'</p>':"")+
+            (d.country?'<p>Country: '+esc(d.country)+'</p>':"")+
+            (d.issue?'<p>Issued: '+dateText(d.issue)+'</p>':"")+
+            (d.photo?'<img src="'+esc(d.photo)+'" style="width:100%;max-width:300px;border-radius:10px" alt="Document">':"")+
+            '<div class="actions">'+
+            '<button class="secondary" onclick="openDocument(\''+d.id+'\')">Edit</button>'+
+            '<button class="danger" onclick="deleteDocument(\''+d.id+'\')">Delete</button>'+
+            '</div></div>';
+        }).join("")+
+        '</div>';
+    }).join(""):"<div class='card'>Add your five family members to begin.</div>";
+}
+
+function backup(){
+  const blob=new Blob([JSON.stringify(data,null,2)],
+    {type:"application/json"});
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="MyRecords-Backup.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function restoreBackup(){
+  el("restoreInput").click();
+}
+
+el("restoreInput").onchange=async function(){
+  if(!this.files[0])return;
+
+  try{
+    const restored=JSON.parse(await this.files[0].text());
+
+    if(!Array.isArray(restored.members)||
+       !Array.isArray(restored.documents)){
+      throw new Error("Invalid backup");
+    }
+
+    if(!confirm("Replace current records with this backup?"))return;
+
+    const old=data;
+    data=restored;
+    if(!save())data=old;
+
+    closeForms();
+    render();
+  }catch(e){
+    alert("Invalid backup file.");
+  }
+
+  this.value="";
+};
+
+render();
+</script>
+
+</body>
+</html>
